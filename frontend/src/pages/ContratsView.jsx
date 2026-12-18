@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
+import { exportCsv } from '../utils/exportCsv';
+import { matchesQuery, CONTRAT_FIELDS } from '../utils/search';
 import { useAuth } from '../context/AuthContext';
 import { contratsAPI, cinAPI } from '../services/api';
 
-export default function ContratsView({ contrats, clients, onRefresh }) {
+export default function ContratsView({ contrats, clients, onRefresh, initialFilter = '' }) {
+  const [filter, setFilter] = useState(initialFilter);
+  const contratsFiltres = contrats.filter((c) => matchesQuery(c, CONTRAT_FIELDS, filter));
   const { isAssurances, isSinistres } = useAuth();
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedContrat, setSelectedContrat] = useState(null);
@@ -214,6 +218,47 @@ export default function ContratsView({ contrats, clients, onRefresh }) {
         </div>
       </div>
 
+
+      <div className="list-toolbar">
+        <input
+          type="search"
+          className="list-filter"
+          placeholder="Filtrer par n°, client, type, statut…"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        />
+        {filter && (
+          <span className="list-count">
+            {contratsFiltres.length} / {contrats.length} résultat(s)
+          </span>
+        )}
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={!contratsFiltres.length}
+          onClick={() => exportCsv('contrats', [
+            { label: 'N° contrat', value: (c) => c.id },
+            { label: 'Client', value: (c) => c.client || c.client_nom || c.client_id },
+            { label: 'Agence', value: (c) => c.agence_nom || c.agence_id },
+            { label: 'Type', value: (c) => c.type_contrat || c.type },
+            { label: 'Garantie max', value: (c) => c.garantie_max },
+            { label: 'Prime mensuelle', value: (c) => c.prime_mensuelle },
+            { label: 'Prime annuelle', value: (c) => c.prime_annuelle },
+            { label: 'Franchise', value: (c) => c.franchise },
+            { label: 'Durée (mois)', value: (c) => c.duree_mois },
+            { label: 'Date début', value: (c) => c.date_debut },
+            { label: 'Date fin', value: (c) => c.date_fin },
+            { label: 'Mode paiement', value: (c) => c.mode_paiement },
+            { label: 'Fréquence', value: (c) => c.frequence_paiement },
+            { label: 'Statut', value: (c) => c.statut },
+            { label: 'Créateur', value: (c) => c.gestionnaire_createur_id },
+            { label: 'Modifié le', value: (c) => c.date_derniere_modif },
+          ], contratsFiltres)}
+        >
+          ⬇ Exporter CSV
+        </button>
+      </div>
+
       {/* Data Table */}
       <div className="table-card" style={{ overflowX: 'auto' }}>
         <table className="data-table">
@@ -237,14 +282,14 @@ export default function ContratsView({ contrats, clients, onRefresh }) {
             </tr>
           </thead>
           <tbody>
-            {contrats.length === 0 ? (
+            {contratsFiltres.length === 0 ? (
               <tr>
                 <td colSpan="15" style={{ textAlign: 'center', padding: '24px', color: '#94a3b8' }}>
-                  Aucun contrat trouvé dans la base MySQL.
+                  {filter ? 'Aucun contrat ne correspond au filtre.' : 'Aucun contrat trouvé dans la base MySQL.'}
                 </td>
               </tr>
             ) : (
-              contrats.map((c, index) => (
+              contratsFiltres.map((c, index) => (
                 <tr key={`${c.id}-${index}`}>
                   <td className="cell-bold">{c.id}</td>
                   <td className="cell-bold">{c.client || c.client_nom || c.client_id || 'Client Assuré'}</td>

@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
+import { exportCsv } from '../utils/exportCsv';
+import { matchesQuery, SINISTRE_FIELDS } from '../utils/search';
 import { useAuth } from '../context/AuthContext';
 import { sinistresAPI } from '../services/api';
 
-export default function SinistresView({ sinistres, contrats, onRefresh }) {
+export default function SinistresView({ sinistres, contrats, onRefresh, initialFilter = '' }) {
+  const [filter, setFilter] = useState(initialFilter);
+  const sinistresFiltres = sinistres.filter((s) => matchesQuery(s, SINISTRE_FIELDS, filter));
   const { isAssurances, isSinistres } = useAuth();
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedSinistre, setSelectedSinistre] = useState(null);
@@ -462,6 +466,42 @@ export default function SinistresView({ sinistres, contrats, onRefresh }) {
         </div>
       )}
 
+      <div className="list-toolbar">
+        <input
+          type="search"
+          className="list-filter"
+          placeholder="Filtrer par n°, contrat, client, type, statut…"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        />
+        {filter && (
+          <span className="list-count">
+            {sinistresFiltres.length} / {sinistres.length} résultat(s)
+          </span>
+        )}
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={!sinistresFiltres.length}
+          onClick={() => exportCsv('sinistres', [
+            { label: 'N° sinistre', value: (s) => s.id },
+            { label: 'Contrat', value: (s) => s.contrat_id },
+            { label: 'Client', value: (s) => s.client || s.client_nom },
+            { label: 'Agence', value: (s) => s.agence_nom || s.agence_id },
+            { label: 'Type', value: (s) => s.type_sinistre || s.type },
+            { label: 'Montant déclaré', value: (s) => s.montant_declare },
+            { label: 'Lieu', value: (s) => s.lieu || s.lieu_sinistre },
+            { label: 'Date sinistre', value: (s) => s.date_sinistre },
+            { label: 'Date déclaration', value: (s) => s.date || s.date_declaration },
+            { label: 'Responsabilité', value: (s) => s.responsabilite },
+            { label: 'Statut', value: (s) => s.statut },
+            { label: 'Gestionnaire', value: (s) => s.gestionnaire_nom || s.gestionnaire_traitant_id },
+          ], sinistresFiltres)}
+        >
+          ⬇ Exporter CSV
+        </button>
+      </div>
+
       {/* Data Table */}
       <div className="table-card" style={{ overflowX: 'auto' }}>
         <table className="data-table">
@@ -483,14 +523,14 @@ export default function SinistresView({ sinistres, contrats, onRefresh }) {
             </tr>
           </thead>
           <tbody>
-            {sinistres.length === 0 ? (
+            {sinistresFiltres.length === 0 ? (
               <tr>
                 <td colSpan="13" style={{ textAlign: 'center', padding: '24px', color: '#94a3b8' }}>
-                  Aucun sinistre trouvé dans la base MySQL.
+                  {filter ? 'Aucun sinistre ne correspond au filtre.' : 'Aucun sinistre trouvé dans la base MySQL.'}
                 </td>
               </tr>
             ) : (
-              sinistres.map((s, index) => (
+              sinistresFiltres.map((s, index) => (
                 <tr key={`${s.id}-${index}`}>
                   <td className="cell-bold">{s.id}</td>
                   <td className="cell-bold">{s.contrat_id}</td>
