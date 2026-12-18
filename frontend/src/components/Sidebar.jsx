@@ -26,6 +26,7 @@ export default function Sidebar({ activeTab, setActiveTab }) {
     { id: 'map', label: 'Carte des risques', icon: '🗺️' },
     { id: 'sinistres', label: 'Mes sinistres', icon: '📋' },
     { id: 'contrats', label: 'Mes contrats', icon: '📄' },
+    { id: 'echeances', label: 'Échéances', icon: '📅' },
     { id: 'clients', label: 'Mes clients', icon: '👥' },
     { id: 'historique', label: 'Historique d\u0027activit\u00e9', icon: 'H' },
     { id: 'courriers', label: 'Courriers IA', icon: 'C' },

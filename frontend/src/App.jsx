@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 import Sidebar from './components/Sidebar';
@@ -19,8 +19,10 @@ import SettingsView from './pages/SettingsView';
 import CourriersView from './pages/CourriersView';
 import PrioriteRisqueView from './pages/PrioriteRisqueView';
 import ComintyAnalysisView from './pages/ComintyAnalysisView';
+import EcheancesView from './pages/EcheancesView';
 
 import ChatAssistant from './components/ChatAssistant';
+import TopBar from './components/TopBar';
 
 import {
   sinistresAPI,
@@ -50,6 +52,23 @@ function MainDashboard() {
   const [toastMsg, setToastMsg] = useState('');
   const [loading, setLoading] = useState(true);
 
+  // Filtre transmis à une vue depuis la recherche globale / les notifications.
+  // `n` change à chaque navigation pour réinitialiser la vue ciblée.
+  const [focus, setFocus] = useState({ tab: null, query: '', n: 0 });
+  const knownAlertIds = useRef(null);
+
+  const navigate = (tab, query = '') => {
+    setFocus((f) => ({ tab, query, n: f.n + 1 }));
+    setActiveTab(tab);
+  };
+
+  const filterFor = (tab) => (focus.tab === tab ? focus.query : '');
+
+  const showToast = (text) => {
+    setToastMsg(text);
+    setTimeout(() => setToastMsg(''), 5000);
+  };
+
 
   const loadData = async (triggerToastText) => {
 
@@ -71,13 +90,10 @@ function MainDashboard() {
       setContrats(cList);
       setClients(clList);
       setAlerts(aList);
+      knownAlertIds.current = new Set(aList.map((a) => a.id));
 
       if (triggerToastText) {
-        setToastMsg(triggerToastText);
-
-        setTimeout(() => {
-          setToastMsg('');
-        }, 5000);
+        showToast(triggerToastText);
       }
 
     } catch (e) {
@@ -97,6 +113,26 @@ function MainDashboard() {
   }, []);
 
 
+  // Rafraîchit les alertes toutes les 60 s et signale les nouvelles.
+  useEffect(() => {
+    const timer = setInterval(async () => {
+      try {
+        const aList = await alertsAPI.getAlerts();
+        const known = knownAlertIds.current;
+        const nouvelles = known ? aList.filter((a) => !known.has(a.id)) : [];
+        knownAlertIds.current = new Set(aList.map((a) => a.id));
+        setAlerts(aList);
+        if (nouvelles.length) {
+          showToast(`${nouvelles.length} nouvelle(s) alerte(s) à valider`);
+        }
+      } catch {
+        // échec réseau ponctuel : on réessaiera au prochain intervalle
+      }
+    }, 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+
   return (
     <div
       style={{
@@ -109,7 +145,7 @@ function MainDashboard() {
       {/* SIDEBAR */}
       <Sidebar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={(tab) => navigate(tab)}
       />
 
 
@@ -119,6 +155,14 @@ function MainDashboard() {
           padding: preferences.compactView ? '14px 18px' : '24px 32px'
         }}
       >
+
+        <TopBar
+          contrats={contrats}
+          sinistres={sinistres}
+          clients={clients}
+          alerts={alerts}
+          onNavigate={navigate}
+        />
 
         {/* TOP ALERT BANNER */}
 
@@ -184,7 +228,7 @@ function MainDashboard() {
 
 
           <button
-            onClick={() => setActiveTab('historique')}
+            onClick={() => navigate('historique')}
             style={{
               backgroundColor: '#0c093a',
               color: '#fff',
@@ -247,15 +291,15 @@ function MainDashboard() {
           <MapView
             sinistres={sinistres}
             contrats={contrats}
-            onSelectContratForAnalyse={(contratId) => {
-              setActiveTab('analyse');
-            }}
+            onSelectContratForAnalyse={() => navigate('analyse')}
           />
         )}
 
 
         {activeTab === 'sinistres' && (
           <SinistresView
+            key={`sinistres-${focus.n}`}
+            initialFilter={filterFor('sinistres')}
             sinistres={sinistres}
             contrats={contrats}
             onRefresh={() =>
@@ -269,6 +313,8 @@ function MainDashboard() {
 
         {activeTab === 'contrats' && (
           <ContratsView
+            key={`contrats-${focus.n}`}
+            initialFilter={filterFor('contrats')}
             contrats={contrats}
             clients={clients}
             onRefresh={() =>
@@ -282,6 +328,8 @@ function MainDashboard() {
 
         {activeTab === 'clients' && (
           <ClientsView
+            key={`clients-${focus.n}`}
+            initialFilter={filterFor('clients')}
             clients={clients}
             contrats={contrats}
             onRefresh={() =>
@@ -296,7 +344,7 @@ function MainDashboard() {
         {activeTab === 'documents' && <DocumentsView />}
 
         {activeTab === 'dashboard' && (
-          <DashboardView sinistres={sinistres} contrats={contrats} clients={clients} alerts={alerts} onNavigate={setActiveTab} />
+          <DashboardView sinistres={sinistres} contrats={contrats} clients={clients} alerts={alerts} onNavigate={navigate} />
         )}
 
         {activeTab === 'validations' && <ValidationsView onRefresh={() => loadData()} />}
@@ -310,6 +358,10 @@ function MainDashboard() {
 
         {activeTab === 'risque' && <PrioriteRisqueView />}
         {activeTab === 'cominty' && <ComintyAnalysisView />}
+
+        {activeTab === 'echeances' && (
+          <EcheancesView contrats={contrats} onOpenContrat={(id) => navigate('contrats', id)} />
+        )}
 
       </main>
 

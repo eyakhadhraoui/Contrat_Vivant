@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
+import { exportCsv } from '../utils/exportCsv';
+import { matchesQuery, nomClient, CLIENT_FIELDS } from '../utils/search';
 import { useAuth } from '../context/AuthContext';
 import { clientsAPI, cinAPI } from '../services/api';
 
-export default function ClientsView({ clients, contrats, onRefresh }) {
+export default function ClientsView({ clients, contrats, onRefresh, initialFilter = '' }) {
+  const [filter, setFilter] = useState(initialFilter);
+  const clientsFiltres = clients.filter((c) => matchesQuery(c, CLIENT_FIELDS, filter));
   const { isAssurances, isSinistres } = useAuth();
   const [showAddModal, setShowAddModal] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -122,6 +126,38 @@ export default function ClientsView({ clients, contrats, onRefresh }) {
         </div>
       </div>
 
+      <div className="list-toolbar">
+        <input
+          type="search"
+          className="list-filter"
+          placeholder="Filtrer par nom, CIN, email, téléphone, ville…"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        />
+        {filter && (
+          <span className="list-count">
+            {clientsFiltres.length} / {clients.length} résultat(s)
+          </span>
+        )}
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={!clientsFiltres.length}
+          onClick={() => exportCsv('clients', [
+            { label: 'N° client', value: (c) => c.id },
+            { label: 'Nom & prénom', value: nomClient },
+            { label: 'CIN', value: (c) => c.cin },
+            { label: 'Email', value: (c) => c.email },
+            { label: 'Téléphone', value: (c) => c.telephone },
+            { label: 'Adresse', value: (c) => c.adresse },
+            { label: 'Date création', value: (c) => (c.date_creation ? String(c.date_creation).split('T')[0] : '') },
+            { label: 'Nb contrats', value: (c) => contrats.filter((k) => k.client_id === c.id).length },
+          ], clientsFiltres)}
+        >
+          ⬇ Exporter CSV
+        </button>
+      </div>
+
       {/* Data Table */}
       <div className="table-card">
         <table className="data-table">
@@ -137,14 +173,14 @@ export default function ClientsView({ clients, contrats, onRefresh }) {
             </tr>
           </thead>
           <tbody>
-            {clients.length === 0 ? (
+            {clientsFiltres.length === 0 ? (
               <tr>
                 <td colSpan="7" style={{ textAlign: 'center', padding: '24px', color: '#94a3b8' }}>
-                  Aucun client trouvé dans la base MySQL.
+                  {filter ? 'Aucun client ne correspond au filtre.' : 'Aucun client trouvé dans la base MySQL.'}
                 </td>
               </tr>
             ) : (
-              clients.map((c) => {
+              clientsFiltres.map((c) => {
                 const nameStr =
                   c.prenom || c.nom
                     ? `${c.prenom || ''} ${c.nom || ''}`.trim()

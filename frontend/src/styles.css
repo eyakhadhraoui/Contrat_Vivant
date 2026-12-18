@@ -1496,3 +1496,291 @@ body {
   color: #64748b;
   margin-top: 2px;
 }
+
+/* ===================================================== */
+/* Barre du haut : recherche globale + notifications      */
+/* ===================================================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.global-search {
+  position: relative;
+  flex: 1;
+  max-width: 560px;
+}
+
+.global-search input {
+  width: 100%;
+  padding: 10px 14px 10px 38px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.global-search input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.global-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.topbar-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 2000;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.search-results {
+  left: 0;
+  right: 0;
+}
+
+.search-group + .search-group {
+  border-top: 1px solid #f1f5f9;
+  margin-top: 4px;
+  padding-top: 4px;
+}
+
+.search-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  padding: 6px 10px 2px;
+}
+
+.search-group-title span {
+  font-weight: 500;
+}
+
+.dropdown-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  color: #111827;
+}
+
+.dropdown-item:hover {
+  background: #f1f5f9;
+}
+
+.dropdown-item-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dropdown-item-sub {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.dropdown-more,
+.link-button {
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 10px;
+}
+
+.dropdown-empty {
+  padding: 14px;
+  font-size: 13px;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.notif-bell {
+  position: relative;
+  margin-left: auto;
+}
+
+.notif-button {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.notif-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.notif-panel {
+  right: 0;
+  width: 380px;
+}
+
+.notif-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.notif-item {
+  flex-direction: row;
+  border-left: 3px solid transparent;
+}
+
+.notif-item.notif-warning {
+  border-left-color: #f59e0b;
+}
+
+.notif-item.notif-danger {
+  border-left-color: #dc2626;
+}
+
+.notif-item.notif-read {
+  opacity: 0.55;
+  border-left-color: transparent;
+}
+
+.notif-icon {
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+/* ===================================================== */
+/* Filtre + export des listes                             */
+/* ===================================================== */
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.list-filter {
+  flex: 1;
+  min-width: 220px;
+  max-width: 420px;
+  padding: 9px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 13px;
+  background: #ffffff;
+}
+
+.list-count {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.list-toolbar .btn-secondary {
+  margin-left: auto;
+}
+
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-small {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+/* ===================================================== */
+/* Échéances                                              */
+/* ===================================================== */
+.echeances-kpis {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.kpi-clickable {
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.kpi-selected {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+.filter-chips {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+}
+
+.chip-active {
+  background: #0c093a;
+  border-color: #0c093a;
+  color: #ffffff;
+}
+
+.echeance-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
